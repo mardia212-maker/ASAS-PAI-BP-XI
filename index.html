@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT ASAS Ganjil 2026/2027 - SMA Islam Terpadu Al Ishlah</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar untuk kenyamanan baca stimulus panjang */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .stimulus-text p {
+            margin-bottom: 0.75rem;
+        }
+        .stimulus-text p:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- =====================================================================
+         LOADING OVERLAY (Mengambil data siswa / Mengirim jawaban)
+    ====================================================================== -->
+    <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex-col items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-2xl text-center border border-slate-100">
+            <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 id="loading-title" class="text-lg font-bold text-slate-800 mb-1">Memuat Data Ujian...</h3>
+            <p id="loading-desc" class="text-sm text-slate-500">Menghubungkan ke server SMA Islam Terpadu Al Ishlah</p>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CUSTOM MODAL DIALOG (Pengganti alert() & confirm() bawaan browser)
+    ====================================================================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-start gap-4">
+                <div id="modal-icon-container" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-600">
+                    <!-- Icon injected via JS -->
+                </div>
+                <div class="flex-1">
+                    <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+                    <div id="modal-body" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></div>
+                </div>
+            </div>
+            <div id="modal-actions" class="mt-6 flex flex-wrap justify-end gap-2.5">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HALAMAN 1: LOGIN PESERTA UJIAN
+    ====================================================================== -->
+    <main id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+            <!-- Header Kartu Login -->
+            <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-6 sm:p-8 text-white text-center relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-emerald-400/10 rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-20 h-20 bg-white rounded-2xl p-2 shadow-lg mb-4 flex items-center justify-center">
+                        <img src="https://iili.io/Ce8iqts.png" 
+                             alt="Logo SMA Islam Terpadu Al Ishlah" 
+                             class="w-full h-full object-contain"
+                             onerror="this.onerror=null; this.src='https://placehold.co/120x120/065f46/ffffff?text=AL+ISHLAH';">
+                    </div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-emerald-50 text-xs font-semibold tracking-wide uppercase mb-2">
+                        Computer-Based Test (CBT)
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">SMA Islam Terpadu Al Ishlah</h1>
+                    <p class="text-emerald-100 text-sm mt-1">Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027</p>
+                </div>
+            </div>
+
+            <!-- Form Login -->
+            <div class="p-6 sm:p-8 space-y-5">
+                <!-- Info Paket Ujian -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div>
+                        <span class="text-slate-400 block text-xs">Kelas / Fase</span>
+                        <span class="font-semibold text-slate-700">XI / Fase F</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-xs">Alokasi Waktu</span>
+                        <span class="font-semibold text-emerald-700">60 Menit (25 Soal)</span>
+                    </div>
+                </div>
+
+                <!-- Status Koneksi Server -->
+                <div id="server-status-banner" class="hidden rounded-xl p-3 text-xs flex items-center justify-between gap-2 bg-amber-50 text-amber-800 border border-amber-200">
+                    <span id="server-status-text">Menggunakan daftar cadangan offline.</span>
+                    <button type="button" onclick="fetchInitialData()" class="font-semibold underline hover:text-amber-950 shrink-0">Muat Ulang</button>
+                </div>
+
+                <!-- Pilih Nama Siswa dengan Pencarian -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-slate-700">
+                        Nama Peserta Ujian <span class="text-rose-500">*</span>
+                    </label>
+                    <!-- Kotak Pencarian Nama -->
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </span>
+                        <input type="text" id="search-student" placeholder="Ketik nama Anda untuk memfilter daftar..." 
+                               class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition">
+                    </div>
+                    <!-- Dropdown Nama Siswa -->
+                    <select id="select-student" class="w-full px-3.5 py-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition font-medium text-slate-800">
+                        <option value="">-- Memuat Daftar Nama Siswa... --</option>
+                    </select>
+                </div>
+
+                <!-- Pilih Mata Pelajaran -->
+                <div class="space-y-2">
+                    <label for="select-subject" class="block text-sm font-semibold text-slate-700">
+                        Mata Pelajaran <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="select-subject" class="w-full px-3.5 py-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition font-medium text-slate-800">
+                        <option value="Pendidikan Agama Islam dan Budi Pekerti">Pendidikan Agama Islam dan Budi Pekerti</option>
+                    </select>
+                </div>
+
+                <!-- Tata Tertib Singkat -->
+                <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 text-xs text-emerald-900 space-y-1.5">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Perhatian Sebelum Memulai:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-emerald-800/90 pl-1">
+                        <li>Urutan soal diacak secara otomatis untuk setiap peserta.</li>
+                        <li>Dilarang berpindah tab atau keluar dari layar ujian (tercatat otomatis).</li>
+                        <li>Setiap peserta hanya dapat mengerjakan 1 kali pada mata pelajaran yang sama.</li>
+                    </ul>
+                </div>
+
+                <!-- Tombol Mulai Ujian -->
+                <button type="button" id="btn-start-exam" onclick="handleStartExam()" 
+                        class="w-full py-3.5 px-6 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <span>Mulai Ujian</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 2: RUANG UJIAN CBT
+    ====================================================================== -->
+    <div id="view-exam" class="hidden flex-1 flex-col">
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Identitas Sekolah & Mapel -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="https://iili.io/Ce8iqts.png" 
+                         alt="Logo Sekolah" 
+                         class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-xl border border-slate-100 p-1 bg-white shrink-0"
+                         onerror="this.onerror=null; this.src='https://placehold.co/80x80/065f46/ffffff?text=IT';">
+                    <div class="min-w-0">
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-900 truncate">SMA Islam Terpadu Al Ishlah</h2>
+                        <p id="header-subject" class="text-xs text-emerald-700 font-semibold truncate">Pendidikan Agama Islam dan Budi Pekerti</p>
+                        <p id="header-student" class="text-[11px] text-slate-500 truncate">Peserta: -</p>
+                    </div>
+                </div>
+
+                <!-- Timer & Indikator Anti-Curang -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Badge Peringatan Pindah Tab -->
+                    <div id="tab-warning-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold" title="Jumlah perpindahan tab terdeteksi">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <span>Pindah Tab: <strong id="tab-switch-count">0</strong></span>
+                    </div>
+
+                    <!-- Timer Hitung Mundur -->
+                    <div id="timer-box" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 text-white font-mono text-sm sm:text-base font-bold shadow-sm transition-colors">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="timer-display">60:00</span>
+                    </div>
+
+                    <!-- Tombol Buka Navigasi Soal di Mobile -->
+                    <button type="button" onclick="toggleMobileNav()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Daftar Nomor Soal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama Ujian -->
+        <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Kolom Kiri: Area Butir Soal (8 Kolom di Desktop) -->
+            <section class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                <!-- Sub-header Nomor & Tipe Soal -->
+                <div class="px-5 sm:px-7 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-sm">
+                            Soal No. <span id="current-q-num">1</span>
+                        </span>
+                        <span id="current-q-type-badge" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                            Pilihan Ganda
+                        </span>
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">
+                        ASAS Ganjil 2026/2027 • Kelas XI
+                    </span>
+                </div>
+
+                <!-- Isi Stimulus, Pertanyaan, dan Opsi Jawaban -->
+                <div id="question-container" class="p-5 sm:p-7 space-y-6 flex-1">
+                    <!-- Dirender dinamis oleh JavaScript -->
+                </div>
+
+                <!-- Footer Navigasi Soal (Sebelumnya, Ragu-ragu, Berikutnya) -->
+                <div class="px-5 sm:px-7 py-4 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" id="btn-prev" onclick="navigateQuestion(-1)" 
+                            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <!-- Tombol Ragu-Ragu -->
+                    <button type="button" id="btn-doubt" onclick="toggleDoubt()" 
+                            class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-sm transition flex items-center gap-2">
+                        <span id="doubt-checkbox-icon" class="w-4 h-4 rounded border border-amber-500 flex items-center justify-center bg-white"></span>
+                        <span>Ragu-ragu</span>
+                    </button>
+
+                    <button type="button" id="btn-next" onclick="navigateQuestion(1)" 
+                            class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition flex items-center gap-1.5 shadow-sm">
+                        <span>Berikutnya</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Kolom Kanan: Panel Navigasi Nomor Soal (4 Kolom di Desktop, Drawer di Mobile) -->
+            <aside id="nav-drawer" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:block lg:static lg:bg-transparent lg:backdrop-blur-none lg:col-span-4">
+                <div class="bg-white h-full sm:h-auto sm:max-h-[85vh] lg:max-h-none w-80 max-w-[85vw] lg:w-full ml-auto lg:ml-0 rounded-l-3xl lg:rounded-3xl shadow-xl lg:shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
+                    <div>
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Navigasi Nomor Soal</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Klik nomor untuk berpindah soal</p>
+                            </div>
+                            <button type="button" onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Grid 25 Nomor Soal -->
+                        <div id="question-nav-grid" class="grid grid-cols-5 gap-2.5 my-5">
+                            <!-- Tombol nomor dirender via JS -->
+                        </div>
+
+                        <!-- Legenda Warna -->
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2 text-xs text-slate-600">
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span> Terjawab</span>
+                                <strong id="count-answered" class="text-slate-800">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Ragu-ragu</span>
+                                <strong id="count-doubt" class="text-slate-800">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span> Belum dijawab</span>
+                                <strong id="count-unanswered" class="text-slate-800">25</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kumpulkan Ujian -->
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <button type="button" onclick="confirmSubmitExam()" 
+                                class="w-full py-3.5 px-5 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-rose-600/20 transition flex items-center justify-center gap-2 text-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Kumpulkan Ujian</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HALAMAN 3: BUKTI SELESAI UJIAN (TANPA MENAMPILKAN SKOR KE SISWA)
+    ====================================================================== -->
+    <main id="view-finish" class="hidden flex-1 items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 text-center">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 shadow-inner">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
+                Bukti Pengumpulan Ujian
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Ujian Berhasil Dikumpulkan!</h2>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Alhamdulillah, seluruh jawaban Anda telah berhasil terkirim dan tersimpan dengan aman di server <strong>SMA Islam Terpadu Al Ishlah</strong>.
+            </p>
+
+            <!-- Rincian Bukti Simpan (Tanpa Skor) -->
+            <div class="mt-6 bg-slate-50 rounded-2xl p-5 border border-slate-200/80 text-left space-y-3 text-xs sm:text-sm">
+                <div class="flex justify-between gap-2 pb-2.5 border-b border-slate-200/70">
+                    <span class="text-slate-500">Nama Peserta</span>
+                    <strong id="receipt-student" class="text-slate-900 text-right">-</strong>
+                </div>
+                <div class="flex justify-between gap-2 pb-2.5 border-b border-slate-200/70">
+                    <span class="text-slate-500">Mata Pelajaran</span>
+                    <strong id="receipt-subject" class="text-slate-900 text-right">-</strong>
+                </div>
+                <div class="flex justify-between gap-2 pb-2.5 border-b border-slate-200/70">
+                    <span class="text-slate-500">Waktu Selesai</span>
+                    <strong id="receipt-time" class="text-slate-900 text-right">-</strong>
+                </div>
+                <div class="flex justify-between gap-2 pb-2.5 border-b border-slate-200/70">
+                    <span class="text-slate-500">Durasi Pengerjaan</span>
+                    <strong id="receipt-duration" class="text-slate-900 text-right">-</strong>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-slate-500">Status Server</span>
+                    <span id="receipt-status" class="inline-flex items-center gap-1 font-bold text-emerald-700">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tersimpan di Server Sekolah
+                    </span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 mt-6">
+                Silakan tunjukkan layar bukti ini kepada pengawas ruang ujian jika diminta. Anda dapat menutup halaman ini sekarang.
+            </p>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC & BANK SOAL LENGKAP (25 BUTIR SOAL DARI FILE)
+    ====================================================================== -->
+    <script>
+        /**
+         * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+         */
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbydcRE4ziIXdFc2wvKtG9SZrGarTZ2lsCr8p9GlgCemdIYMhjb1TllHiL9BDl4M_vgX/exec";
+
+        /**
+         * KONSTANTA IDENTITAS & PENGATURAN UJIAN
+         */
+        const EXAM_CONFIG = {
+            schoolName: "SMA Islam Terpadu Al Ishlah",
+            examName: "Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027",
+            gradePhase: "XI/Fase F",
+            defaultSubject: "Pendidikan Agama Islam dan Budi Pekerti",
+            durationSeconds: 60 * 60 // 60 Menit
+        };
+
+        /**
+         * BANK SOAL LENGKAP (25 BUTIR SOAL)
+         * Diekstrak utuh dari Kartu_Soal_PAI_XI_GANJIL_2026.docx
+         * Tipe Soal:
+         * - 'pg' : Pilihan Ganda Tunggal (Radio Button) - Soal 1 s.d. 15
+         * - 'pgk': Pilihan Ganda Kompleks (Checkbox Multi-Jawaban) - Soal 16 s.d. 20
+         * - 'bs' : Benar / Salah Majemuk (Tabel 4 Pernyataan) - Soal 21 s.d. 25
+         */
+        const QUESTION_BANK = [
+            // ==================== NOMOR 1 - 15: PILIHAN GANDA TUNGGAL ====================
+            {
+                id: 1,
+                type: 'pg',
+                stimulus: `<p>Dalam lomba karya ilmiah remaja tingkat kabupaten, dua siswa kelas XI, Dimas dan Farhan, meneliti topik yang sama, yaitu penurunan kualitas air sungai di dekat sekolah mereka. Keduanya turun ke lapangan, mengambil sampel air, dan mengujinya di laboratorium. Hasil uji menunjukkan kadar limbah rumah tangga yang tinggi. Dimas menutup laporannya dengan kesimpulan bahwa sungai itu “sudah rusak dan sebaiknya ditinggalkan saja”, karena menurutnya alam hanyalah objek yang boleh dibuang jika sudah tidak berguna.</p>
+                <p>Farhan menutup laporannya dengan cara berbeda. Ia menulis bahwa keteraturan sungai, hujan, dan siklus air adalah tanda kebesaran Allah Swt. yang tidak diciptakan dengan sia-sia, sehingga manusia bertanggung jawab memanfaatkan sekaligus menjaganya. Ia kemudian merancang usulan penyaringan sederhana dan mengajak teman-temannya berhenti membuang sampah ke sungai. Para juri menilai data kedua tim sama-sama valid, tetapi laporan Farhan dinilai memiliki bobot yang lebih utuh.</p>`,
+                question: "Jika dikaitkan dengan kandungan Q.S. Ali Imran/3: 190-191, perbedaan paling mendasar antara laporan Dimas dan Farhan terletak pada …",
+                options: [
+                    { key: 'a', text: "Cara memandang alam, yaitu sebagai ciptaan yang harus dijaga, bukan sekadar objek" },
+                    { key: 'b', text: "Ketelitian prosedur pengujian sampel air yang dilakukan di laboratorium sekolah mereka" },
+                    { key: 'c', text: "Jumlah data lapangan yang berhasil dikumpulkan dan dianalisis oleh masing-masing tim" },
+                    { key: 'd', text: "Kemampuan menyusun laporan dengan bahasa ilmiah yang runtut dan mudah dipahami juri" },
+                    { key: 'e', text: "Keberanian menyampaikan kritik kepada pemerintah daerah atas pencemaran sungai itu" }
+                ],
+                answerKey: 'a'
+            },
+            {
+                id: 2,
+                type: 'pg',
+                stimulus: `<p>Di grup WhatsApp keluarga besar, sebuah pesan berantai beredar: “Rebusan daun tertentu yang diminum setiap pagi terbukti menghilangkan diabetes tanpa obat dokter. Sebarkan agar banyak orang selamat!” Beberapa paman dan bibi langsung membalas dengan ikon jempol, dan Nenek, yang memang menderita diabetes, berencana berhenti minum obat dari puskesmas.</p>
+                <p>Nadia, siswa kelas XI, merasa ada yang janggal. Ia bertanya pada dirinya sendiri, apakah benar sehelai daun dapat menggantikan obat yang diresepkan dokter? Ia kemudian membuka situs resmi Kementerian Kesehatan dan menanyakan hal itu kepada dokter di puskesmas. Setelah itu, ia membandingkan isi pesan dengan penjelasan dokter dan menemukan bahwa pesan tersebut tidak menyebut penelitian apa pun sebagai dasar klaimnya.</p>
+                <p>Nadia lalu membayangkan beberapa kemungkinan: jika Nenek berhenti berobat, kadar gula darahnya dapat melonjak; jika pesan dibiarkan, anggota keluarga lain dapat ikut terpengaruh dan menyebarkannya lagi. Pada akhirnya, ia membalas pesan di grup dengan tautan penjelasan resmi dan meminta Nenek tetap kontrol ke puskesmas.</p>`,
+                question: "Tindakan Nadia yang tepat dikategorikan sebagai langkah “mempertimbangkan berbagai kemungkinan” dalam berpikir kritis adalah …",
+                options: [
+                    { key: 'a', text: "Mencari penjelasan di situs resmi kesehatan dan bertanya kepada dokter di puskesmas" },
+                    { key: 'b', text: "Membayangkan akibat jika Nenek berhenti berobat atau pesan terus beredar luas" },
+                    { key: 'c', text: "Membandingkan isi pesan dengan penjelasan dokter dan memeriksa dasar penelitiannya" },
+                    { key: 'd', text: "Membalas pesan di grup dengan tautan resmi dan saran agar Nenek tetap kontrol" },
+                    { key: 'e', text: "Bertanya pada diri sendiri apakah rebusan daun itu benar-benar menyembuhkan diabetes" }
+                ],
+                answerKey: 'b'
+            },
+            {
+                id: 3,
+                type: 'pg',
+                stimulus: `<p>Pada Minggu malam, sebuah pesan beredar di grup angkatan kelas XI: “Info dari kakak OSIS: besok sekolah libur seminggu karena cuaca ekstrem. Tidak usah masuk!” Pesan itu tidak menyebut nama pengirim aslinya dan tidak melampirkan surat edaran apa pun. Dalam sepuluh menit, puluhan siswa membalas dengan kata “siap” dan ikon senang.</p>
+                <p>Rafi langsung meneruskan pesan itu ke lima grup lain dengan alasan, “Biar semua cepat tahu.” Gita justru menolak seluruh pesan dengan berkata, “Semua info di WhatsApp itu pasti hoaks, abaikan saja.” Citra memercayai pesan itu karena melihatnya sudah dibagikan oleh banyak orang. Sementara itu, Bima membuka akun resmi sekolah dan menghubungi wali kelas. Ia baru membagikan informasi setelah memperoleh jawaban bahwa sekolah tetap masuk seperti biasa, lengkap dengan tangkapan layar pengumuman resmi.</p>
+                <p>Esok paginya, belasan siswa terlambat dan tertinggal ulangan karena memercayai pesan pertama.</p>`,
+                question: "Penilaian yang paling tepat terhadap sikap keempat siswa tersebut dari sudut pandang berpikir kritis adalah …",
+                options: [
+                    { key: 'a', text: "Rafi sudah bersikap kritis karena ia cepat membantu teman-temannya memperoleh informasi" },
+                    { key: 'b', text: "Gita paling kritis karena ia berani menolak informasi di grup tanpa memeriksanya lebih dulu" },
+                    { key: 'c', text: "Citra sudah bersikap tepat karena informasi yang banyak dibagikan umumnya lebih terpercaya" },
+                    { key: 'd', text: "Bima paling tepat karena ia memastikan kebenaran informasi sebelum membagikannya" },
+                    { key: 'e', text: "Rafi dan Bima sama-sama kritis karena keduanya berniat baik untuk membantu teman" }
+                ],
+                answerKey: 'd'
+            },
+            {
+                id: 4,
+                type: 'pg',
+                stimulus: `<p>Hasil survei internal sebuah SMA menunjukkan beberapa temuan. Hanya 3 dari 10 siswa yang membaca buku nonpelajaran minimal sekali dalam sebulan. Sebagian besar siswa mengaku belajar sains dari video berdurasi pendek, tetapi tujuh dari sepuluh responden tidak pernah memeriksa kebenaran isi video tersebut. Minat mengikuti kegiatan ilmiah juga rendah karena dianggap tidak berkaitan dengan kehidupan beragama.</p>
+                <p>Kepala sekolah meminta OSIS dan Rohis merancang satu program unggulan selama satu semester. Syaratnya, program itu harus mendorong kebiasaan membaca dan bertanya, melatih siswa menyaring informasi, mengembangkan karya iptek yang berguna bagi masyarakat, serta menumbuhkan kesadaran bahwa ilmu merupakan anugerah Allah Swt. yang menuntut tanggung jawab. Anggaran yang tersedia terbatas sehingga program harus melibatkan peran aktif siswa, bukan sekadar membeli peralatan mahal. Program akan dievaluasi pada akhir semester melalui karya dan refleksi siswa.</p>`,
+                question: "Rancangan program yang paling tepat memenuhi seluruh syarat dari kepala sekolah adalah …",
+                options: [
+                    { key: 'a', text: "Klub literasi: membaca sumber valid, menguji informasi, mengaitkan temuan dengan ayat, berkarya bagi warga" },
+                    { key: 'b', text: "Lomba hafalan ayat tentang alam setiap bulan dengan hadiah besar bagi siswa yang hafalan ayatnya paling banyak" },
+                    { key: 'c', text: "Pemblokiran situs hiburan di jaringan sekolah agar siswa lebih fokus mengakses materi pelajaran di sekolah" },
+                    { key: 'd', text: "Pengadaan peralatan laboratorium modern yang dipajang di aula sekolah sebagai kebanggaan warga sekolah" },
+                    { key: 'e', text: "Penugasan merangkum buku pelajaran setiap pekan yang dikumpulkan dan dinilai langsung oleh guru mata pelajaran" }
+                ],
+                answerKey: 'a'
+            },
+            {
+                id: 5,
+                type: 'pg',
+                stimulus: `<p>Reza berjanji kepada Kak Naila untuk membantu menata buku di perpustakaan masjid pada Sabtu pagi. Namun, pada hari itu Reza memilih bermain gim bersama teman-temannya dan hanya mengirim pesan singkat pada siang hari, “Maaf, Kak, nggak jadi.” Berikut percakapan Reza dan ayahnya pada sore harinya.</p>
+                <p><strong>Reza:</strong> “Yah, tadi aku nggak jadi bantu Kak Naila. Lagi pula dia nggak menagih, kok.”<br>
+                <strong>Ayah:</strong> “Janji itu bukan sekadar basa-basi, Nak. Janji itu hutang.”<br>
+                <strong>Reza:</strong> “Tapi kan nggak ada uang yang harus kukembalikan.”<br>
+                <strong>Ayah:</strong> “Hutang tidak selalu berupa uang. Kata-kata ‘aku akan datang’ yang kamu ucapkan membuat Kak Naila mengatur rencananya dan menaruh harapan padamu. Ia menunda mencari relawan lain karena yakin kamu datang. Sekarang pekerjaannya tertinggal.”<br>
+                <strong>Reza:</strong> “Jadi aku harus bagaimana, Yah?”<br>
+                <strong>Ayah:</strong> “Mintalah maaf dengan jujur, lalu tawarkan untuk menggantinya di hari lain. Ingat, apa yang kamu ucapkan kelak akan dimintai pertanggungjawabannya.”</p>`,
+                question: "Makna ungkapan “janji adalah hutang” yang disampaikan Ayah dalam percakapan tersebut adalah …",
+                options: [
+                    { key: 'a', text: "Janji mengikat apabila diucapkan di hadapan banyak orang yang menjadi saksinya" },
+                    { key: 'b', text: "Janji bernilai apabila disertai dengan sumpah atas nama Allah Swt. secara resmi" },
+                    { key: 'c', text: "Janji dapat diabaikan apabila pihak yang diberi janji tidak menagihnya kembali" },
+                    { key: 'd', text: "Janji wajib ditepati bila menyangkut urusan uang atau barang berharga, bukan urusan lain" },
+                    { key: 'e', text: "Janji menimbulkan kewajiban yang kelak dimintai pertanggungjawaban" }
+                ],
+                answerKey: 'e'
+            },
+            {
+                id: 6,
+                type: 'pg',
+                stimulus: `<p>Kiki, siswa kelas XI yang dikenal ramah, sulit menolak ajakan siapa pun. Saat Kak Fahmi, ketua remaja masjid, mengajaknya menjadi panitia kegiatan bersih-bersih masjid pada Minggu pagi, Kiki langsung menjawab, “Insya Allah, aku ikut, Kak!” Ia tidak memeriksa jadwalnya terlebih dahulu. Padahal, pada Minggu pagi itu ia sudah terdaftar mengikuti bimbingan belajar persiapan olimpiade yang tidak dapat dipindahkan.</p>
+                <p>Pada hari kegiatan, Kiki memilih berangkat ke bimbingan belajar. Ia tidak mengabari Kak Fahmi sama sekali sehingga panitia kekurangan orang dan sempat mencarinya ke mana-mana. Ketika Kak Fahmi menanyakan hal itu keesokan harinya, Kiki hanya menjawab, “Ya, namanya juga lupa. Lagi pula aku kan sudah bilang insya Allah.”</p>
+                <p>Perlu diketahui bahwa Kiki sebenarnya berniat hadir ketika ia berjanji, dan kegiatan bersih-bersih masjid yang ia janjikan adalah urusan yang penting dan baik menurut syariat Islam.</p>`,
+                question: "Dua ketentuan berjanji yang dilanggar oleh Kiki adalah …",
+                options: [
+                    { key: 'a', text: "Berjanji pada urusan yang tidak baik menurut syariat dan tidak mengucapkan insya Allah" },
+                    { key: 'b', text: "Berjanji tanpa pertimbangan matang dan tidak menyampaikan maaf beserta alasannya" },
+                    { key: 'c', text: "Berjanji tanpa niat untuk menepati dan berjanji pada persoalan yang tidak penting" },
+                    { key: 'd', text: "Tidak mengucapkan insya Allah dan berjanji pada persoalan yang tidak penting" },
+                    { key: 'e', text: "Berjanji pada urusan yang tidak baik menurut syariat dan tidak menyampaikan maaf" }
+                ],
+                answerKey: 'b'
+            },
+            {
+                id: 7,
+                type: 'pg',
+                stimulus: `<p>Seorang guru PAI mewawancarai tiga siswa kelas XI untuk kegiatan proyek bertema “Nikmat Allah di Sekitar Kita”. Berikut ringkasan hasil wawancara yang dicatat guru tersebut.</p>
+                <div class="overflow-x-auto my-3 border border-slate-200 rounded-xl">
+                    <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                        <thead class="bg-slate-100 text-slate-700">
+                            <tr>
+                                <th class="p-3 border-b border-slate-200 font-bold">Nama</th>
+                                <th class="p-3 border-b border-slate-200 font-bold">Kondisi</th>
+                                <th class="p-3 border-b border-slate-200 font-bold">Pernyataan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Aldo</td>
+                                <td class="p-3 text-slate-600">Sehat, penglihatan dan pendengaran normal, peringkat 3 di kelas</td>
+                                <td class="p-3 text-slate-700 italic">“Percuma saja, ponselku paling jelek di kelas. Teman-temanku jauh lebih beruntung daripada aku.”</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Rani</td>
+                                <td class="p-3 text-slate-600">Menggunakan kursi roda sejak kecil</td>
+                                <td class="p-3 text-slate-700 italic">“Aku masih bisa belajar, punya keluarga yang menyayangiku, dan bisa salat tepat waktu. Itu cukup untukku.”</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Bagas</td>
+                                <td class="p-3 text-slate-600">Juara lomba robotik dan mendapat uang pembinaan</td>
+                                <td class="p-3 text-slate-700 italic">“Ini murni hasil kerja kerasku sendiri. Tidak ada hubungannya dengan siapa pun.”</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Guru mencatat bahwa ketiganya pernah mengikuti kajian tentang macam-macam nikmat, yaitu nikmat anggota tubuh dan panca indra, nikmat nyawa, nikmat harta, nikmat iman dan Islam, serta nikmat kesehatan. Guru kemudian meminta peserta didik menganalisis sikap masing-masing terhadap nikmat yang mereka terima.</p>`,
+                question: "Analisis yang paling tepat tentang sikap ketiga siswa terhadap nikmat Allah Swt. adalah …",
+                options: [
+                    { key: 'a', text: "Rani bersyukur, Aldo mengabaikan nikmat yang dimilikinya, dan Bagas lupa kemenangannya karunia Allah Swt." },
+                    { key: 'b', text: "Aldo paling bersyukur karena ia sehat dan memiliki lebih banyak nikmat jasmani dibandingkan dengan Rani dan Bagas" },
+                    { key: 'c', text: "Bagas paling bersyukur karena ia berhasil mengubah usaha kerasnya menjadi prestasi yang membanggakan banyak orang" },
+                    { key: 'd', text: "Rani kurang bersyukur karena ia masih mengharapkan kondisi tubuh yang sempurna seperti teman-teman sebayanya" },
+                    { key: 'e', text: "Ketiganya sama-sama bersyukur karena masing-masing mengakui bahwa dirinya memiliki nikmat tertentu dalam hidupnya" }
+                ],
+                answerKey: 'a'
+            },
+            {
+                id: 8,
+                type: 'pg',
+                stimulus: `<p>Sebuah komunitas pelajar muslim meluncurkan tantangan daring bernama “Daftar Syukur Sepekan”. Setiap peserta diminta menuliskan nikmat yang ia sadari setiap hari dan membagikannya di media sosial dengan tagar tertentu. Intan, salah satu peserta, menuliskan nikmat penglihatan, nikmat sehat, orang tua yang masih lengkap, serta nikmat iman dan Islam. Ia menutup unggahannya dengan niat membantu teman sekelas yang kesulitan membayar buku.</p>
+                <p>Unggahan itu menuai beragam tanggapan. Dika berkomentar, “Buat apa menghitung? Nikmat Allah itu tidak terhitung jumlahnya.” Rangga menulis, “Syukur itu cukup di dalam hati. Kalau diunggah, namanya pamer.” Zaki menilai bahwa orang yang tidak ikut tantangan ini belum bersyukur sama sekali. Bu Rahma, guru PAI mereka, mengingatkan bahwa Q.S. Ibrahim/14: 34 menyatakan manusia tidak akan mampu menghitung nikmat Allah, dan Q.S. Al-Baqarah/2: 152 memerintahkan manusia bersyukur serta tidak ingkar kepada-Nya.</p>`,
+                question: "Penilaian yang paling tepat terhadap tantangan tersebut berdasarkan dalil yang disebutkan Bu Rahma adalah …",
+                options: [
+                    { key: 'a', text: "Tidak bermanfaat karena nikmat Allah Swt. tidak terhitung sehingga mencatatnya tidak menyelesaikan apa-apa" },
+                    { key: 'b', text: "Wajib diikuti setiap orang karena syukur dianggap sah apabila diumumkan melalui media sosial" },
+                    { key: 'c', text: "Bermanfaat untuk merenungkan nikmat bila niatnya tulus dan nikmat dimanfaatkan dengan baik" },
+                    { key: 'd', text: "Terlarang karena syukur cukup dilakukan di dalam hati tanpa diwujudkan dalam bentuk perbuatan" },
+                    { key: 'e', text: "Sudah baik karena syukur diukur dari banyaknya orang yang membaca dan menyukai unggahan tersebut" }
+                ],
+                answerKey: 'c'
+            },
+            {
+                id: 9,
+                type: 'pg',
+                stimulus: `<p>Pada jam istirahat, Siska mendengar dari Mira bahwa Rani “katanya menyontek saat ulangan Biologi kemarin”. Mira sendiri mendengarnya dari adik kelas dan tidak melihat kejadiannya secara langsung. Tanpa bertanya kepada siapa pun, Siska langsung mengetik di grup kelas, “Guys, katanya Rani nyontek pas ulangan Biologi. Pantas nilainya bagus.”</p>
+                <p>Dalam hitungan menit, pesan itu dibalas puluhan kali. Sebagian teman mengejek Rani, sebagian lain membelanya, dan grup terbelah menjadi dua kubu. Rani, yang sebenarnya belajar semalaman dan nilainya naik karena kerja kerasnya, menangis di kamar mandi dan menolak masuk sekolah selama dua hari.</p>
+                <p>Wali kelas akhirnya memeriksa lembar jawaban dan tidak menemukan bukti apa pun. Setelah kejadian itu, hubungan teman-teman sekelas menjadi renggang dan beberapa dari mereka saling memendam dendam. Siska mengaku tidak bermaksud jahat dan hanya ingin “berbagi kabar”.</p>`,
+                question: "Berdasarkan cara menjaga lisan, kesalahan Siska yang menjadi pemicu utama kegaduhan tersebut adalah …",
+                options: [
+                    { key: 'a', text: "Ia menulis pesan terlalu panjang sehingga menimbulkan salah paham di antara anggota grup" },
+                    { key: 'b', text: "Ia kurang memperbanyak zikir dan membaca Al-Qur’an sebelum mengirimkan pesan tersebut" },
+                    { key: 'c', text: "Ia berkata kasar secara langsung kepada Rani di hadapan teman-teman sekelasnya" },
+                    { key: 'd', text: "Ia berbicara dengan nada tinggi dan berlebihan sehingga menyinggung anggota grup" },
+                    { key: 'e', text: "Ia menyampaikan kabar yang belum jelas kebenarannya hanya karena mendengarnya" }
+                ],
+                answerKey: 'e'
+            },
+            {
+                id: 10,
+                type: 'pg',
+                stimulus: `<p>Dalam sebulan terakhir, sebuah akun anonim di media sosial rutin menerbitkan kiriman berisi kekurangan pribadi siswa sebuah SMA: kebiasaan buruk, nilai ulangan, hingga masalah keluarga, lengkap dengan inisial yang mudah ditebak. Akun itu memiliki ratusan pengikut, dan unggahannya sering dibagikan ulang dengan komentar tawa. Dua siswa dilaporkan tidak mau masuk sekolah, dan salah satunya mulai menjauh dari pergaulan.</p>
+                <p>Guru PAI meminta pengurus Rohis merancang tindakan yang tepat. Mereka mengingat Q.S. Al-Hujurat/49: 12 yang melarang mencari-cari kesalahan dan menggunjing, serta pesan bahwa Allah Swt. akan menutup aib orang yang menutup aib orang lain. Mereka juga menyadari bahwa membalas dengan cara yang sama tidak akan menyelesaikan masalah. Mereka ingin menghentikan unggahan, melindungi korban, dan membangun budaya baru di sekolah, bukan sekadar mencari siapa pelakunya. Mereka diberi waktu dua minggu untuk menyusun rancangan yang dapat dijalankan oleh siswa sendiri.</p>`,
+                question: "Rancangan tindakan yang paling tepat dan menyeluruh untuk menyelesaikan masalah tersebut adalah …",
+                options: [
+                    { key: 'a', text: "Melaporkan akun kepada guru BK dan sekolah, mendampingi korban, serta mengampanyekan budaya menutup aib" },
+                    { key: 'b', text: "Membalas dengan membuka identitas dan kekurangan pengelola akun agar ia merasakan akibat perbuatannya sendiri" },
+                    { key: 'c', text: "Meminta para korban menghapus akun media sosial mereka dan tidak menanggapi kejadian yang telah terjadi" },
+                    { key: 'd', text: "Membiarkan akun itu karena sifatnya anonim sehingga sulit dihentikan oleh siswa maupun oleh pihak sekolah" },
+                    { key: 'e', text: "Membuat unggahan klarifikasi panjang yang menyebutkan satu per satu kekurangan para pengikut aktif akun tersebut" }
+                ],
+                answerKey: 'a'
+            },
+            {
+                id: 11,
+                type: 'pg',
+                stimulus: `<p>Arga dan Bayu adalah pemain inti tim futsal sekolah. Dua minggu lalu, dalam sebuah pertandingan persahabatan, Bayu terlambat memberikan umpan sehingga tim mereka kalah. Arga yang kecewa membentaknya di depan banyak orang. Bayu tersinggung dan membalas dengan kata-kata kasar. Sejak itu keduanya tidak saling menyapa, bahkan ketika berpapasan di koridor mereka saling membuang muka.</p>
+                <p>Anggota tim lainnya mulai terpecah menjadi dua kubu. Latihan menjadi tegang dan tim hampir tidak bisa bermain utuh. Pak Doni, guru PAI sekaligus pembina futsal, memanggil keduanya. Ia membacakan hadis dari Abu Ayyub Al-Anshari riwayat Muslim tentang larangan seorang muslim tidak bersapaan dengan saudaranya lebih dari tiga malam, serta mengingatkan firman Allah Swt. dalam Q.S. Al-Hujurat/49: 10 bahwa orang-orang mukmin itu bersaudara. Ia meminta keduanya memahami pesan hadis itu, bukan hanya mendengarkannya. Kedua siswa terdiam cukup lama dan tampak mulai memikirkan kembali sikap mereka masing-masing.</p>`,
+                question: "Pesan hadis riwayat Muslim yang dibacakan Pak Doni berdasarkan kasus tersebut adalah …",
+                options: [
+                    { key: 'a', text: "Perselisihan boleh berlanjut asalkan tidak sampai berujung pada perkelahian fisik di lingkungan sekolah" },
+                    { key: 'b', text: "Perdamaian dilakukan setelah pihak yang bersalah meminta maaf terlebih dahulu kepada lawannya" },
+                    { key: 'c', text: "Mendiamkan saudara boleh dilakukan selama waktu yang tidak ditentukan apabila hati masih merasa marah" },
+                    { key: 'd', text: "Mendiamkan sesama muslim lebih dari tiga malam tidak halal; yang terbaik ialah yang memulai salam" },
+                    { key: 'e', text: "Orang yang terbaik adalah yang menunggu saudaranya menyapa lebih dahulu sebagai bukti ia tidak bersalah" }
+                ],
+                answerKey: 'd'
+            },
+            {
+                id: 12,
+                type: 'pg',
+                stimulus: `<p>Polisi mengamankan belasan pelajar dari dua SMK setelah terjadi tawuran di jalan raya sepulang sekolah. Salah satunya, Aldi (17 tahun), mengaku ikut karena merasa tawuran itu “keren”. Dalam wawancara dengan petugas dan konselor, Aldi menyampaikan bahwa ia sering menonton video tawuran di media sosial yang menampilkan pelaku sebagai sosok pemberani, lengkap dengan musik dramatis dan ribuan komentar pujian. Ia bahkan merekam dirinya sendiri untuk diunggah.</p>
+                <p>Menurut petugas, Aldi tampak tenang dan berbicara runtut saat ditanya, dan ia mengaku sudah merencanakan keikutsertaannya sejak beberapa hari sebelumnya. Orang tuanya bekerja hingga larut malam sehingga Aldi bebas keluar rumah sampai dini hari. Ia berkata, “Di rumah nggak pernah ditanya mau ke mana, pulang jam berapa. Jadi ya terserah aku.” Di sisi lain, ia mengaku tidak pernah bermasalah dengan teman-temannya di sekolah dan tidak memiliki dendam pribadi terhadap pelajar dari sekolah lawan.</p>`,
+                question: "Faktor pemicu perkelahian antarpelajar yang paling tampak pada pengakuan Aldi adalah …",
+                options: [
+                    { key: 'a', text: "Lingkungan sekolah dan ketidakmampuan mengontrol diri" },
+                    { key: 'b', text: "Pengaruh media dan lingkungan tempat tinggal" },
+                    { key: 'c', text: "Pengaruh media dan kurangnya pengawasan keluarga" },
+                    { key: 'd', text: "Kurangnya pengawasan keluarga dan ketidakmampuan mengontrol diri" },
+                    { key: 'e', text: "Lingkungan sekolah dan pengaruh media" }
+                ],
+                answerKey: 'c'
+            },
+            {
+                id: 13,
+                type: 'pg',
+                stimulus: `<p>Dalam rapat OSIS membahas rencana studi wisata ke daerah tujuan pariwisata, Jaka mengajukan pendapat, “Di sana banyak oleh-oleh khas berupa minuman beralkohol yang laris dibeli wisatawan dan menopang ekonomi masyarakat. Bukankah Al-Qur’an sendiri mengakui bahwa khamar dan judi memiliki manfaat bagi manusia? Berarti tidak sepenuhnya buruk.” Beberapa peserta rapat tampak ragu, sementara yang lain langsung menyangkal dan menyebut Jaka salah paham.</p>
+                <p>Pak Guru yang mendampingi rapat memperlihatkan Q.S. Al-Baqarah/2: 219 yang menyatakan bahwa pada khamar dan judi terdapat dosa besar dan beberapa manfaat bagi manusia, tetapi dosanya lebih besar daripada manfaatnya. Beliau meminta mereka membaca ayat itu secara utuh dan menimbang pernyataan Jaka dengan cermat, bukan hanya mengambil sebagian kalimat. Beliau juga mengingatkan bahwa rapat itu sedang menentukan kegiatan yang akan diikuti seluruh anggota OSIS, sehingga keputusan harus dapat dipertanggungjawabkan.</p>`,
+                question: "Analisis yang paling tepat terhadap pernyataan Jaka berdasarkan Q.S. Al-Baqarah/2: 219 adalah …",
+                options: [
+                    { key: 'a', text: "Pernyataan benar karena ayat itu menyebut manfaat sehingga miras boleh dikonsumsi demi kepentingan ekonomi" },
+                    { key: 'b', text: "Pernyataan salah karena ayat itu menyatakan bahwa khamar tidak memiliki manfaat bagi manusia" },
+                    { key: 'c', text: "Pernyataan benar karena manfaat khamar lebih besar daripada dosanya sehingga larangannya berlaku bagi anak-anak" },
+                    { key: 'd', text: "Pernyataan salah karena ayat itu membahas perjudian dan tidak membahas khamar dalam kalimatnya" },
+                    { key: 'e', text: "Pernyataan benar sebagian: ayat mengakui manfaat, tetapi dosanya lebih besar daripada manfaatnya" }
+                ],
+                answerKey: 'e'
+            },
+            {
+                id: 14,
+                type: 'pg',
+                stimulus: `<p>Dalam sebuah acara ulang tahun di rumah temannya, Reno ditawari minuman kemasan berwarna kuning berlabel “minuman energi fermentasi”. Temannya meyakinkan, “Ini bukan bir atau arak, jadi bukan khamar. Namanya saja beda. Lagi pula di sini kita cuma minum bersama, nggak ada yang bikin keributan.” Beberapa teman mengangguk setuju. Reno tertarik karena rasanya manis dan teman-temannya terlihat gembira.</p>
+                <p>Reno kemudian membaca keterangan komposisi pada kemasan dan menemukan bahwa minuman itu mengandung etanol dalam kadar cukup tinggi. Ia juga melihat dua temannya yang telah menghabiskan beberapa gelas mulai berbicara tidak karuan dan berjalan sempoyongan. Reno teringat bahwa Rasulullah Saw. pernah menjelaskan kriteria khamar dalam sebuah hadis yang diriwayatkan Imam Muslim dari Ibnu Umar, dan bahwa Al-Qur’an mengaitkan khamar dengan perbuatan setan dalam Q.S. Al-Maidah/5: 90-91. Ia merasa ragu, sementara teman-temannya terus mendesak agar ia segera memutuskan.</p>`,
+                question: "Penilaian yang paling tepat terhadap alasan teman Reno bahwa minuman itu “bukan khamar karena namanya beda” adalah …",
+                options: [
+                    { key: 'a', text: "Alasan itu benar karena hukum miras ditentukan oleh nama minuman, bukan oleh efek yang ditimbulkannya" },
+                    { key: 'b', text: "Alasan itu benar sepanjang minuman diminum bersama-sama dalam suasana yang tidak menimbulkan keributan" },
+                    { key: 'c', text: "Alasan itu keliru karena yang menentukan sifat memabukkan, bukan nama, sehingga tetap haram" },
+                    { key: 'd', text: "Alasan itu keliru karena yang menentukan adalah warna dan rasa minuman, bukan namanya" },
+                    { key: 'e', text: "Alasan itu belum dapat dinilai karena hukumnya baru jelas setelah ditetapkan para ulama satu per satu" }
+                ],
+                answerKey: 'c'
+            },
+            {
+                id: 15,
+                type: 'pg',
+                stimulus: `<p>Rafli akan tampil sebagai pembawa acara pada malam penutupan kegiatan sekolah. Ia sangat gugup dan takut salah bicara di depan ratusan orang. Beberapa menit sebelum tampil, Kevin, temannya di kelompok nongkrong, menghampirinya dan menawarkan sebutir pil. “Ini bikin kamu percaya diri. Aku sering pakai kalau mau tampil. Cuma sekali, nggak bakal kecanduan,” katanya. Kevin menambahkan bahwa hampir semua anak di kelompok mereka sudah mencoba dan Rafli akan dianggap penakut jika menolak.</p>
+                <p>Rafli tahu bahwa pil itu tidak berasal dari dokter dan tidak jelas kandungannya. Ia teringat bahwa penyalahgunaan narkoba sering bermula dari keinginan untuk mencoba, tampil beda, dan bergaul tanpa memilih teman. Ia juga ingat materi PAI tentang dampak buruk narkoba bagi fisik dan psikis serta tentang kewajiban menjauhi hal yang buruk. Ketegangan dalam dirinya cukup besar, tetapi waktu tampilnya tinggal sebentar lagi.</p>`,
+                question: "Tindakan Rafli yang paling sesuai dengan upaya menghindari narkoba dalam situasi tersebut adalah …",
+                options: [
+                    { key: 'a', text: "Mencoba satu butir saja agar tidak dianggap penakut, lalu berhenti setelah acara selesai" },
+                    { key: 'b', text: "Menolak tegas, mengingat dampak buruknya, dan menjauhi pergaulan yang mengajak mencoba" },
+                    { key: 'c', text: "Menerima pil itu tetapi tidak meminumnya agar hubungan pertemanan dengan Kevin tetap terjaga" },
+                    { key: 'd', text: "Menolak secara halus sambil tetap bergabung dalam kelompok itu agar tidak kehilangan teman" },
+                    { key: 'e', text: "Meminta Kevin menjelaskan kandungan pil itu terlebih dahulu sebelum memutuskan menerimanya" }
+                ],
+                answerKey: 'b'
+            },
+
+            // ==================== NOMOR 16 - 20: PILIHAN GANDA KOMPLEKS ====================
+            {
+                id: 16,
+                type: 'pgk',
+                stimulus: `<p>Dalam kunjungan lapangan ke sebuah pembangkit listrik tenaga mikrohidro (PLTMH) di desa terpencil, Yusuf bersama teman-teman sekelasnya melihat air sungai dialirkan melalui pipa untuk memutar turbin. Yusuf kagum. Ia bertanya kepada operator, “Pak, dari mana air ini mendapat tenaga untuk terus mengalir?” Operator menjelaskan tentang siklus air dan perbedaan ketinggian. Yusuf mencatat seluruh penjelasan itu, lalu merenung bahwa pergiliran hujan, sungai, dan gravitasi bukan terjadi sia-sia, melainkan tanda kebesaran Allah Swt. yang telah memberi manusia akal untuk memanfaatkannya.</p>
+                <p>Sepulang dari lokasi, Yusuf membandingkan penjelasan operator dengan data debit air dari sumber resmi. Ia menghitung bahwa dusun di dekat sekolahnya, yang belum dialiri listrik, dapat memperoleh listrik dari sungai kecil di sana. Ketika menunjukkan hitungannya kepada guru fisika, ia diberi tahu bahwa perkiraannya terlalu besar karena ia mengabaikan musim kemarau. Yusuf menerima koreksi itu, memperbaiki hitungannya, dan kembali bertanya kepada guru dan operator hingga rancangannya layak diusulkan kepada kepala desa. Ia tetap salat dan berzikir seperti biasa, bahkan semakin yakin akan kebesaran Allah Swt.</p>`,
+                question: "Berdasarkan kasus tersebut, manfaat berpikir kritis yang tampak pada sikap Yusuf adalah … (Pilihlah semua jawaban yang benar!)",
+                options: [
+                    { key: 'a', text: "Memahami hikmah di balik ciptaan Allah Swt. seperti air sungai dan siklus hujan" },
+                    { key: 'b', text: "Terhindar dari kesalahan dalam menghitung dan mengambil keputusan pada proyek yang dikerjakannya" },
+                    { key: 'c', text: "Tidak memerlukan bimbingan guru dan operator karena mampu menyelesaikan masalah sendiri" },
+                    { key: 'd', text: "Mampu memanfaatkan alam untuk kemaslahatan manusia dengan cara yang optimal" },
+                    { key: 'e', text: "Menjadi ragu terhadap ajaran agama yang diyakininya karena banyak pertanyaan yang muncul" }
+                ],
+                answerKey: ['a', 'd']
+            },
+            {
+                id: 17,
+                type: 'pgk',
+                stimulus: `<p>Pak Dedi adalah nelayan kecil di sebuah kampung pesisir. Pada musim ini hasil tangkapannya meningkat tajam setelah ia mendapat bantuan perahu bermesin dari koperasi nelayan. Penghasilan keluarga naik hampir dua kali lipat. Setelah mendapat hasil melaut terbanyak, Pak Dedi langsung bersujud syukur di atas perahu dan malam harinya mengajak keluarganya berzikir bersama. Sebagian penghasilannya ia sisihkan untuk bersedekah kepada tetangga yang kurang mampu.</p>
+                <p>Bu Dedi menggunakan sebagian penghasilan itu untuk membayar tunggakan sekolah anak-anak dan membeli buku. Nenek menelepon ketua koperasi untuk mengucapkan terima kasih atas bantuan perahu tersebut. Namun, Kak Rafi membeli sepeda motor mahal dan pakaian bermerek berlebihan agar tetangga melihat “kesuksesan” keluarga mereka, sedangkan Dina terus membandingkan keluarganya dengan tetangga yang memiliki kapal yang jauh lebih besar dan merasa hidup mereka masih kurang.</p>`,
+                question: "Penilaian yang tepat terhadap tindakan anggota keluarga Pak Dedi dalam menyikapi nikmat tersebut adalah … (Pilihlah semua jawaban yang benar!)",
+                options: [
+                    { key: 'a', text: "Sujud syukur dan zikir bersama keluarga tepat sebagai ungkapan syukur kepada Allah Swt." },
+                    { key: 'b', text: "Penggunaan sebagian rezeki oleh Bu Dedi untuk biaya sekolah tepat karena nikmat digunakan sesuai fungsinya" },
+                    { key: 'c', text: "Pembelian barang mewah oleh Kak Rafi tepat karena menunjukkan keberhasilan keluarga di hadapan tetangga" },
+                    { key: 'd', text: "Sikap Dina yang membandingkan diri dengan tetangga lebih kaya tepat sebagai wujud motivasi bersyukur" },
+                    { key: 'e', text: "Ucapan terima kasih Nenek kepada ketua koperasi tepat karena berterima kasih kepada pemberi termasuk bersyukur" }
+                ],
+                answerKey: ['a', 'b', 'e']
+            },
+            {
+                id: 18,
+                type: 'pgk',
+                stimulus: `<p>Menjelang kegiatan study tour kelas XI, wali kelas meminta seluruh siswa melunasi iuran sebelum akhir pekan. Salma mengetahui, dari pembicaraan yang tidak sengaja ia dengar, bahwa Nisa belum melunasinya karena orang tuanya sedang kesulitan ekonomi. Nisa sendiri tampak murung dan menolak menjelaskan alasannya kepada siapa pun karena malu.</p>
+                <p>Beberapa teman mulai menggunjingkan Nisa. “Kok belum bayar-bayar? Jangan-jangan keluarganya bangkrut,” ujar salah satunya sambil tertawa. Salma tidak nyaman mendengarnya. Ia ingat bahwa Islam menganjurkan menutup aib saudara dan bahwa Allah Swt. akan menutup aib orang yang menutup aib orang lain. Di sisi lain, ia ingin Nisa tetap dapat ikut study tour dan tidak terus-menerus dibicarakan teman-temannya.</p>
+                <p>Salma ingin merancang langkah yang tepat, yang menolong Nisa tanpa membuatnya semakin malu. Ia hanya memiliki waktu beberapa hari sebelum batas pelunasan iuran dan tidak ingin mengambil langkah yang kelak disesalinya.</p>`,
+                question: "Langkah yang tepat dirancang Salma untuk membantu Nisa sekaligus menjaga aibnya adalah … (Pilihlah semua jawaban yang benar!)",
+                options: [
+                    { key: 'a', text: "Menawarkan bantuan secara pribadi tanpa menyebut alasannya di hadapan teman-teman yang lain" },
+                    { key: 'b', text: "Mengumumkan kondisi Nisa di grup kelas agar teman-teman bersedia patungan membantunya" },
+                    { key: 'c', text: "Meminta wali kelas mencarikan keringanan melalui cara yang menjaga kerahasiaan Nisa" },
+                    { key: 'd', text: "Menegur teman yang menggunjing dengan mengingatkan larangan ghibah tanpa mengungkap kondisi Nisa" },
+                    { key: 'e', text: "Membiarkan gunjingan berlanjut karena persoalan itu tidak ada hubungannya dengan Salma" }
+                ],
+                answerKey: ['a', 'c', 'd']
+            },
+            {
+                id: 19,
+                type: 'pgk',
+                stimulus: `<p>Pak Bimo (45 tahun) telah bertahun-tahun mengonsumsi minuman keras di warung dekat rumahnya. Dua tahun terakhir, ia sering mengeluh nyeri di perut kanan atas. Pemeriksaan di rumah sakit menunjukkan hatinya mengalami kerusakan dan dokter menyatakan hal itu berkaitan erat dengan kebiasaannya meminum minuman keras. Ia juga sering lupa dengan hal-hal yang baru dikerjakannya, termasuk lupa menjemput anaknya di sekolah.</p>
+                <p>Uang bulanan keluarga sering habis untuk membeli minuman keras sehingga istrinya terpaksa berhutang untuk biaya sekolah anak. Pada suatu malam, dalam keadaan mabuk, Pak Bimo membentak istri dan anaknya sehingga mereka ketakutan dan menangis semalaman. Anak sulungnya, Dewa, yang duduk di kelas XI, sering melamun di sekolah, sulit berkonsentrasi, dan prestasinya menurun.</p>
+                <p>Setelah dirawat, Pak Bimo menyadari kesalahannya dan berniat menjauhi minuman keras sepenuhnya. Dokter menyampaikan bahwa kondisi tubuhnya masih dapat membaik bila ia konsisten.</p>`,
+                question: "Berdasarkan kisah tersebut, pernyataan yang tepat tentang akibat minuman keras dan manfaat menjauhinya adalah … (Pilihlah semua jawaban yang benar!)",
+                options: [
+                    { key: 'a', text: "Minuman keras berdampak pada kondisi fisik dan tidak memengaruhi kondisi jiwa seseorang" },
+                    { key: 'b', text: "Kerusakan hati Pak Bimo merupakan akibat fisik dari kebiasaan meminum minuman keras" },
+                    { key: 'c', text: "Gangguan daya ingat Pak Bimo sejalan dengan akibat minuman keras pada otak dan saraf" },
+                    { key: 'd', text: "Pengeluaran besar untuk membeli miras menunjukkan sifat boros yang dapat dihindari" },
+                    { key: 'e', text: "Dampak minuman keras dirasakan peminumnya dan tidak mengganggu kehidupan keluarganya" }
+                ],
+                answerKey: ['b', 'c', 'd']
+            },
+            {
+                id: 20,
+                type: 'pgk',
+                stimulus: `<p>Dalam lomba pidato antinarkoba tingkat SMA, dua finalis menyampaikan gagasan berbeda. Edo berpendapat bahwa alasan utama menjauhi narkoba adalah takut ditangkap polisi, sehingga jika tidak ada pengawasan maka tidak ada alasan menjauhinya. Putri menyampaikan bahwa Allah Swt. mengharamkan segala yang buruk (Q.S. Al-A’raf/7: 157), sehingga menjauhi narkoba merupakan bagian dari ketaatan yang mendatangkan pahala, sekaligus melindungi kesehatan dan membuka pergaulan yang baik.</p>
+                <p>Dalam sesi tanya jawab, juri bertanya apakah cukup hanya menolak menggunakan narkoba. Edo menjawab bahwa selama tidak memakainya, tidak masalah berteman dekat dengan pengedar. Putri menjawab bahwa pencegahan juga mencakup memilih teman dengan cermat dan menjauh dari lingkungan yang mengajak pada narkoba. Seorang juri menambahkan bahwa sebagian peserta berpendapat manfaat menjauhi narkoba hanya akan dirasakan di akhirat. Juri meminta para peserta lain menilai argumen-argumen tersebut.</p>`,
+                question: "Penilaian yang tepat terhadap argumen-argumen tersebut adalah … (Pilihlah semua jawaban yang benar!)",
+                options: [
+                    { key: 'a', text: "Cukup menjauhi narkoba karena takut ditangkap polisi, sebab alasan lain tidak diperlukan" },
+                    { key: 'b', text: "Menjauhi narkoba termasuk ketaatan karena Allah Swt. mengharamkan yang buruk" },
+                    { key: 'c', text: "Berteman akrab dengan pengedar sudah aman asalkan seseorang tidak memakai narkoba" },
+                    { key: 'd', text: "Manfaat menjauhi narkoba dirasakan di akhirat dan tidak berpengaruh bagi kehidupan di dunia" },
+                    { key: 'e', text: "Menjauhi narkoba melindungi kesehatan dan membuka pergaulan yang baik di masyarakat" }
+                ],
+                answerKey: ['b', 'e']
+            },
+
+            // ==================== NOMOR 21 - 25: BENAR / SALAH MAJEMUK ====================
+            {
+                id: 21,
+                type: 'bs',
+                stimulus: `<p>Dalam diskusi remaja masjid, Ilham mengatakan, “Aku ingin fokus kuliah dan mengejar karier dulu. Kalau sudah mapan, baru aku rajin ibadah, ikut kajian, dan bersedekah. Toh waktunya masih panjang.” Beberapa teman terdiam, sementara yang lain mengangguk karena merasa pernah berpikir hal yang sama. Mereka mengaku sering merasa terlalu sibuk belajar dan mengikuti berbagai kegiatan sehingga kegiatan keagamaan selalu menjadi nomor kedua.</p>
+                <p>Ustaz Salim yang mendampingi diskusi tidak langsung menyalahkan. Ia mengajak mereka membaca Q.S. Ali Imran/3: 190-191 yang menggambarkan ulul albab sebagai orang yang berzikir dalam segala keadaan sambil memikirkan penciptaan langit dan bumi. Ia lalu mengingatkan hadis riwayat Tirmidzi yang menganjurkan umat Islam bersegera beramal sebelum datang tujuh perkara, di antaranya kekayaan yang menyombongkan, sakit yang merusak tubuh, masa tua yang melemahkan, dan kematian yang cepat.</p>
+                <p>Ustaz Salim meminta remaja masjid menilai sikap Ilham dengan merujuk dua dalil tersebut dan situasi nyata yang mereka alami sehari-hari.</p>`,
+                question: "Berdasarkan stimulus tersebut, tentukan apakah pernyataan berikut Benar atau Salah.",
+                statements: [
+                    { no: 1, text: "Menunda amal sampai kuliah selesai dapat dibenarkan karena kesempatan beramal pasti masih tersedia di masa depan.", answer: "Salah" },
+                    { no: 2, text: "Sikap Ilham bertentangan dengan pesan hadis riwayat Tirmidzi tentang bersegera beramal sebelum datang tujuh perkara.", answer: "Benar" },
+                    { no: 3, text: "Ayat tersebut mengaitkan berpikir tentang ciptaan Allah dengan zikir sehingga ilmu dan ibadah tidak perlu dipertentangkan.", answer: "Benar" },
+                    { no: 4, text: "Masa sehat dan lapang sebaiknya dimanfaatkan segera untuk beramal karena sakit dan masa tua dapat datang tanpa terduga.", answer: "Benar" }
+                ]
+            },
+            {
+                id: 22,
+                type: 'bs',
+                stimulus: `<p>Banjir bandang menerjang sebuah desa dan merendam lahan Pak Hasan, seorang petani sekaligus peternak kecil. Sebagian padi yang hampir panen rusak dan dua ekor kambingnya hanyut. Penghasilannya selama beberapa bulan ke depan jelas berkurang. Namun, keluarganya selamat dan tidak ada yang sakit parah. Di pengungsian, istrinya sempat bertanya, “Kenapa Bapak masih sempat tersenyum?”</p>
+                <p>Pak Hasan menjawab, “Kita masih diberi nyawa, kesehatan, anggota tubuh yang lengkap, dan iman. Harta bisa dicari lagi dengan usaha.” Ia kemudian ikut membagikan nasi bungkus kepada pengungsi lain dari persediaan yang ia punya, padahal hartanya sendiri sedang berkurang. Keesokan harinya, ia mulai membersihkan ladang dan menanam bibit baru bersama tetangga. Anaknya, Salman, yang duduk di kelas XI, mencatat kejadian itu dalam tugas PAI bertema bersyukur. Dalam catatannya, Salman menyoroti hal-hal yang dilakukan ayahnya sebelum dan sesudah musibah itu terjadi.</p>`,
+                question: "Berdasarkan stimulus tersebut, tentukan apakah pernyataan berikut Benar atau Salah.",
+                statements: [
+                    { no: 1, text: "Pak Hasan tetap bersyukur karena nikmat tidak hanya berupa harta, tetapi juga nyawa, kesehatan, anggota tubuh, dan iman.", answer: "Benar" },
+                    { no: 2, text: "Sikap qana’ah membantu Pak Hasan menerima keadaan tanpa mengeluh berlebihan sambil tetap berusaha.", answer: "Benar" },
+                    { no: 3, text: "Bersyukur berarti berhenti berusaha memperbaiki keadaan karena merasa sudah cukup dengan yang dimiliki.", answer: "Salah" },
+                    { no: 4, text: "Membagikan makanan kepada pengungsi menunjukkan bahwa syukur dapat diwujudkan dalam perbuatan, tidak hanya ucapan.", answer: "Benar" }
+                ]
+            },
+            {
+                id: 23,
+                type: 'bs',
+                stimulus: `<p>Di kantin sekolah, empat teman satu kelompok pertemanan Mia sedang makan siang. Salah satu dari mereka mulai berbicara, “Dewi itu pelit banget, ya. Kemarin juga ketahuan nyontek PR.” Yang lain menimpali dengan tawa dan menambahkan cerita tentang kebiasaan Dewi yang lain. Mia ada di meja itu dan tahu bahwa sebagian cerita tersebut memang benar adanya, sementara sebagian lainnya dilebih-lebihkan.</p>
+                <p>Mia bingung. Jika ia ikut menimpali, ia akan terasa diterima dalam pembicaraan. Jika ia diam saja, ia merasa ikut menikmati gunjingan itu. Jika ia pindah meja, ia khawatir dianggap sombong. Akhirnya ia berkata dengan tenang, “Aku nggak enak kalau Dewi nggak ada di sini. Kalau ada masalah sama dia, mending ngomong langsung aja, ya.” Ia lalu mengalihkan pembicaraan ke tugas kelompok yang harus dikumpulkan besok.</p>
+                <p>Pulang sekolah, Mia merenungkan Q.S. Al-Hujurat/49: 12 yang melarang orang beriman menggunjing satu sama lain.</p>`,
+                question: "Berdasarkan stimulus tersebut, tentukan apakah pernyataan berikut Benar atau Salah.",
+                statements: [
+                    { no: 1, text: "Membicarakan kekurangan teman yang memang benar adanya tanpa kehadirannya tetap termasuk menggunjing dan dilarang.", answer: "Benar" },
+                    { no: 2, text: "Apabila dilakukan melalui pesan pribadi dan bukan secara lisan, membicarakan kekurangan teman tidak termasuk menggunjing.", answer: "Salah" },
+                    { no: 3, text: "Mia sebaiknya ikut bergabung menggunjing agar tidak dikucilkan oleh kelompok pertemanannya.", answer: "Salah" },
+                    { no: 4, text: "Mia dapat membantu menghentikan gunjingan dengan mengingatkan teman secara baik dan mengalihkan pembicaraan.", answer: "Benar" }
+                ]
+            },
+            {
+                id: 24,
+                type: 'bs',
+                stimulus: `<p>Guru BK SMA Pelita menyusun laporan tahunan tentang perkelahian antarsiswa. Selama setahun terakhir tercatat dua belas kasus. Dari wawancara dengan para pelaku, hampir semuanya mengaku pulang setelah magrib hampir setiap hari dan jarang ditanyai orang tua tentang kegiatan mereka. Sebagian besar kasus terjadi di warung dekat sekolah pada sore hari, ketika tidak ada kegiatan terjadwal bagi siswa. Beberapa pelaku juga mengaku terpancing komentar saling ejek di media sosial yang berlanjut hingga pertemuan langsung.</p>
+                <p>Setelah laporan itu dibahas, sekolah menambah kegiatan ekstrakurikuler dan mengaktifkan kegiatan keagamaan sore di musala, serta mengadakan pertemuan dengan orang tua tentang pentingnya mengetahui pergaulan anak. Pada semester berikutnya, jumlah kasus perkelahian menurun menjadi tiga. Meski demikian, di beberapa kelas masih terdengar ejekan antarsiswa dan guru BK terus melakukan dialog dengan siswa yang rawan konflik.</p>`,
+                question: "Berdasarkan stimulus tersebut, tentukan apakah pernyataan berikut Benar atau Salah.",
+                statements: [
+                    { no: 1, text: "Perkelahian antarpelajar hanya disebabkan oleh faktor dari sekolah dan tidak dipengaruhi oleh keluarga.", answer: "Salah" },
+                    { no: 2, text: "Kurangnya pengawasan orang tua dapat menjadi salah satu faktor pemicu perkelahian antarpelajar.", answer: "Benar" },
+                    { no: 3, text: "Kegiatan keagamaan dan ekstrakurikuler yang positif dapat mengurangi risiko perkelahian pelajar.", answer: "Benar" },
+                    { no: 4, text: "Perkelahian antarpelajar tidak berpengaruh terhadap citra pelajar karena hanya terjadi antarsiswa.", answer: "Salah" }
+                ]
+            },
+            {
+                id: 25,
+                type: 'bs',
+                stimulus: `<p>Panitia pentas seni SMA Bina Cendekia sedang kekurangan dana. Suatu hari, seorang perwakilan perusahaan minuman beralkohol menawarkan sponsor dengan nilai besar, cukup untuk menutup seluruh kebutuhan panggung dan konsumsi. Syaratnya, logo perusahaan dipasang di panggung utama dan produknya dibagikan sebagai bagian dari promosi. Beberapa panitia tergiur karena acara sudah dekat, sedangkan panitia lainnya mengingat Q.S. Al-Maidah/5: 90-91 tentang larangan khamar.</p>
+                <p>Pembina OSIS meminta panitia menyusun rancangan yang bisa dipertanggungjawabkan secara agama dan peraturan sekolah. Ia menekankan bahwa panitia perlu menimbang manfaat dan mudarat, memikirkan akibat minuman keras bagi pelajar, serta menjaga lingkungan acara agar bebas dari hal-hal yang mengarah pada konsumsi miras. Panitia lalu menyusun beberapa rancangan alternatif untuk dibahas bersama. Waktu penentuan keputusan tinggal tiga hari karena materi promosi harus segera dicetak.</p>`,
+                question: "Berdasarkan stimulus tersebut, tentukan apakah pernyataan berikut Benar atau Salah.",
+                statements: [
+                    { no: 1, text: "Menolak sponsor tersebut dan mencari sponsor lain yang sesuai nilai Islam dan peraturan sekolah merupakan langkah yang tepat.", answer: "Benar" },
+                    { no: 2, text: "Menampilkan pentas seni yang mengangkat tema bahaya miras agar penonton memperoleh pesan positif merupakan gagasan yang tepat.", answer: "Benar" },
+                    { no: 3, text: "Membuat aturan panitia yang melarang membawa minuman beralkohol ke area acara dan menugaskan petugas pengawas merupakan langkah yang tepat.", answer: "Benar" },
+                    { no: 4, text: "Menerima sponsor dengan logo dipasang kecil dapat dibenarkan karena manfaat ekonominya lebih besar daripada mudaratnya.", answer: "Salah" }
+                ]
+            }
+        ];
+
+        /**
+         * STATE APLIKASI GLOBAL
+         */
+        let allStudents = [];
+        let allSubjects = [EXAM_CONFIG.defaultSubject];
+        let submittedRecords = []; // Menyimpan riwayat siswa yang sudah mengumpulkan dari server / localStorage
+
+        let examState = {
+            isStarted: false,
+            isFinished: false,
+            studentName: "",
+            subject: "",
+            shuffledQuestions: [],
+            currentIndex: 0,
+            answers: {},      // { [questionId]: value }
+            doubts: {},       // { [questionId]: boolean }
+            remainingSeconds: EXAM_CONFIG.durationSeconds,
+            startTimeEpoch: null,
+            tabSwitches: 0
+        };
+
+        let timerInterval = null;
+        const STORAGE_KEY_PROGRESS = "cbt_alishlah_pai_xi_2026_progress";
+        const STORAGE_KEY_SUBMITTED = "cbt_alishlah_pai_xi_2026_submitted";
+
+        /**
+         * INISIALISASI SAAT HALAMAN DIMUAT
+         */
+        document.addEventListener("DOMContentLoaded", () => {
+            setupSearchFilter();
+            setupAntiCheatListener();
+            fetchInitialData();
+        });
+
+        /**
+         * TAMPILKAN / SEMBUNYIKAN LOADING OVERLAY
+         */
+        function setLoading(show, title = "Memuat Data...", desc = "Mohon tunggu sebentar") {
+            const overlay = document.getElementById("loading-overlay");
+            document.getElementById("loading-title").textContent = title;
+            document.getElementById("loading-desc").textContent = desc;
+            if (show) {
+                overlay.classList.remove("hidden");
+                overlay.classList.add("flex");
+            } else {
+                overlay.classList.add("hidden");
+                overlay.classList.remove("flex");
+            }
+        }
+
+        /**
+         * MODAL DIALOG KUSTOM (PENGGANTI ALERT & CONFIRM)
+         */
+        function showModal({ type = "info", title, message, buttons = [] }) {
+            const modal = document.getElementById("custom-modal");
+            const iconBox = document.getElementById("modal-icon-container");
+            const titleEl = document.getElementById("modal-title");
+            const bodyEl = document.getElementById("modal-body");
+            const actionsEl = document.getElementById("modal-actions");
+
+            titleEl.textContent = title;
+            bodyEl.innerHTML = message;
+
+            // Atur warna & ikon berdasarkan tipe modal
+            if (type === "warning" || type === "danger") {
+                iconBox.className = "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-rose-100 text-rose-600";
+                iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else if (type === "confirm") {
+                iconBox.className = "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-600";
+                iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                iconBox.className = "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-600";
+                iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            // Render tombol-tombol modal
+            actionsEl.innerHTML = "";
+            buttons.forEach(btn => {
+                const buttonEl = document.createElement("button");
+                buttonEl.type = "button";
+                buttonEl.textContent = btn.label;
+                buttonEl.className = btn.primary
+                    ? "px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition shadow-sm"
+                    : (btn.danger
+                        ? "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition shadow-sm"
+                        : "px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition");
+                buttonEl.onclick = () => {
+                    closeModal();
+                    if (typeof btn.onClick === "function") btn.onClick();
+                };
+                actionsEl.appendChild(buttonEl);
+            });
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("custom-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        /**
+         * FETCH DATA AWAL (DAFTAR SISWA, MAPEL, & STATUS PENGUMPULAN) DARI GAS_URL
+         */
+        async function fetchInitialData() {
+            setLoading(true, "Mengambil Data Peserta...", "Menghubungkan ke server SMA Islam Terpadu Al Ishlah");
+            const statusBanner = document.getElementById("server-status-banner");
+            const statusText = document.getElementById("server-status-text");
+
+            // Muat riwayat pengumpulan lokal
+            try {
+                const localSub = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMITTED) || "[]");
+                if (Array.isArray(localSub)) submittedRecords = localSub;
+            } catch (e) {
+                submittedRecords = [];
+            }
+
+            try {
+                if (!GAS_URL || GAS_URL === "MASUKKAN_URL_WEB_APP_GAS_DI_SINI") {
+                    throw new Error("URL Google Apps Script belum dikonfigurasi.");
+                }
+
+                const response = await fetch(GAS_URL, { method: "GET" });
+                if (!response.ok) throw new Error("Gagal merespons dari server.");
+
+                const data = await response.json();
+
+                // Mendukung berbagai struktur JSON umum dari Google Apps Script
+                // Misal: { siswa: [...], mapel: [...], sudahUjian: [...] } atau { students: [...], subjects: [...] }
+                const fetchedStudents = data.siswa || data.students || data.namaSiswa || [];
+                const fetchedSubjects = data.mapel || data.subjects || data.mataPelajaran || [EXAM_CONFIG.defaultSubject];
+                const fetchedSubmitted = data.sudahUjian || data.submitted || [];
+
+                if (Array.isArray(fetchedStudents) && fetchedStudents.length > 0) {
+                    allStudents = fetchedStudents.map(item => typeof item === "string" ? item : (item.nama || item.name || String(item)));
+                } else {
+                    throw new Error("Daftar siswa dari server kosong.");
+                }
+
+                if (Array.isArray(fetchedSubjects) && fetchedSubjects.length > 0) {
+                    allSubjects = fetchedSubjects.map(item => typeof item === "string" ? item : (item.nama || item.mapel || String(item)));
+                }
+
+                if (Array.isArray(fetchedSubmitted)) {
+                    fetchedSubmitted.forEach(rec => {
+                        const key = typeof rec === "string" ? rec : `${rec.nama || rec.studentName}__${rec.mapel || rec.subject}`;
+                        if (!submittedRecords.includes(key)) submittedRecords.push(key);
+                    });
+                }
+
+                statusBanner.classList.add("hidden");
+            } catch (error) {
+                console.warn("Info Koneksi GAS:", error.message);
+                // Fallback daftar siswa contoh jika GAS_URL belum diisi agar aplikasi tetap bisa diuji coba
+                allStudents = [
+                    "Ahmad Fauzan Al-Ghifari (XI-A)",
+                    "Aisyah Nurul Hidayah (XI-A)",
+                    "Fatimah Az-Zahra (XI-A)",
+                    "Muhammad Farhan Pratama (XI-B)",
+                    "Nadia Salsabila Putri (XI-B)",
+                    "Rizky Ramadhan Saputra (XI-B)",
+                    "Salma Khairunnisa (XI-C)",
+                    "Yusuf Ibrahim Hakimi (XI-C)"
+                ];
+                allSubjects = [EXAM_CONFIG.defaultSubject];
+
+                statusText.textContent = GAS_URL === "MASUKKAN_URL_WEB_APP_GAS_DI_SINI"
+                    ? "Mode Pratinjau (GAS_URL belum diisi). Daftar siswa simulasi aktif."
+                    : "Gagal terhubung ke server GAS. Menggunakan daftar cadangan.";
+                statusBanner.classList.remove("hidden");
+            } finally {
+                populateStudentDropdown(allStudents);
+                populateSubjectDropdown(allSubjects);
+                setLoading(false);
+                checkSavedProgress();
+            }
+        }
+
+        /**
+         * RENDER DROPDOWN SISWA & FILTER PENCARIAN
+         */
+        function populateStudentDropdown(list) {
+            const selectEl = document.getElementById("select-student");
+            const currentVal = selectEl.value;
+            selectEl.innerHTML = `<option value="">-- Pilih Nama Anda (${list.length} Siswa) --</option>`;
+
+            list.forEach(name => {
+                const opt = document.createElement("option");
+                opt.value = name;
+                opt.textContent = name;
+                selectEl.appendChild(opt);
+            });
+
+            if (list.includes(currentVal)) {
+                selectEl.value = currentVal;
+            }
+        }
+
+        function populateSubjectDropdown(list) {
+            const selectEl = document.getElementById("select-subject");
+            selectEl.innerHTML = "";
+            list.forEach(subj => {
+                const opt = document.createElement("option");
+                opt.value = subj;
+                opt.textContent = subj;
+                selectEl.appendChild(opt);
+            });
+            // Pastikan default mapel terpilih jika ada
+            if (list.includes(EXAM_CONFIG.defaultSubject)) {
+                selectEl.value = EXAM_CONFIG.defaultSubject;
+            }
+        }
+
+        function setupSearchFilter() {
+            const searchInput = document.getElementById("search-student");
+            searchInput.addEventListener("input", (e) => {
+                const keyword = e.target.value.toLowerCase().trim();
+                const filtered = allStudents.filter(name => name.toLowerCase().includes(keyword));
+                populateStudentDropdown(filtered);
+                if (filtered.length === 1) {
+                    document.getElementById("select-student").value = filtered[0];
+                }
+            });
+        }
+
+        /**
+         * CEK PROGRES TERSIMPAN DI LOCALSTORAGE (JIKA BROWSER TER-REFRESH)
+         */
+        function checkSavedProgress() {
+            try {
+                const savedRaw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+                if (!savedRaw) return;
+
+                const saved = JSON.parse(savedRaw);
+                if (saved && saved.isStarted && !saved.isFinished && saved.remainingSeconds > 0) {
+                    // Pastikan belum pernah submit
+                    const submissionKey = `${saved.studentName}__${saved.subject}`;
+                    if (submittedRecords.includes(submissionKey)) {
+                        localStorage.removeItem(STORAGE_KEY_PROGRESS);
+                        return;
+                    }
+
+                    examState = saved;
+                    resumeExamSession();
+                }
+            } catch (e) {
+                console.error("Gagal memulihkan sesi lokal:", e);
+            }
+        }
+
+        function saveProgressToLocal() {
+            if (!examState.isStarted || examState.isFinished) return;
+            try {
+                localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(examState));
+            } catch (e) {
+                console.warn("Gagal menyimpan progres ke localStorage:", e);
+            }
+        }
+
+        /**
+         * ALGORITMA PENGACAKAN SOAL (FISHER-YATES SHUFFLE)
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * VALIDASI & MULAI UJIAN
+         */
+        function handleStartExam() {
+            const studentName = document.getElementById("select-student").value.trim();
+            const subject = document.getElementById("select-subject").value.trim();
+
+            if (!studentName) {
+                showModal({
+                    type: "warning",
+                    title: "Nama Belum Dipilih",
+                    message: "Silakan cari dan pilih <strong>Nama Peserta Ujian</strong> terlebih dahulu sebelum memulai ujian.",
+                    buttons: [{ label: "Mengerti", primary: true }]
+                });
+                return;
+            }
+
+            if (!subject) {
+                showModal({
+                    type: "warning",
+                    title: "Mata Pelajaran Belum Dipilih",
+                    message: "Silakan pilih <strong>Mata Pelajaran</strong> terlebih dahulu.",
+                    buttons: [{ label: "Mengerti", primary: true }]
+                });
+                return;
+            }
+
+            // Validasi agar siswa yang sudah mengumpulkan ujian pada mapel yang sama tidak dapat mengerjakan ulang
+            const submissionKey = `${studentName}__${subject}`;
+            if (submittedRecords.includes(submissionKey)) {
+                showModal({
+                    type: "danger",
+                    title: "Akses Ditolak",
+                    message: `Peserta atas nama <strong>${escapeHtml(studentName)}</strong> tercatat <strong>sudah mengumpulkan ujian</strong> untuk mata pelajaran <strong>${escapeHtml(subject)}</strong>.<br><br>Setiap peserta hanya diperbolehkan mengerjakan ujian satu kali.`,
+                    buttons: [{ label: "Tutup", primary: true }]
+                });
+                return;
+            }
+
+            // Inisialisasi State Ujian Baru
+            examState = {
+                isStarted: true,
+                isFinished: false,
+                studentName: studentName,
+                subject: subject,
+                shuffledQuestions: shuffleArray(QUESTION_BANK),
+                currentIndex: 0,
+                answers: {},
+                doubts: {},
+                remainingSeconds: EXAM_CONFIG.durationSeconds,
+                startTimeEpoch: Date.now(),
+                tabSwitches: 0
+            };
+
+            saveProgressToLocal();
+            resumeExamSession();
+        }
+
+        /**
+         * MASUK KE TAMPILAN UJIAN & JALANKAN TIMER
+         */
+        function resumeExamSession() {
+            document.getElementById("view-login").classList.add("hidden");
+            document.getElementById("view-finish").classList.add("hidden");
+            document.getElementById("view-exam").classList.remove("hidden");
+            document.getElementById("view-exam").classList.add("flex");
+
+            document.getElementById("header-subject").textContent = examState.subject;
+            document.getElementById("header-student").textContent = `Peserta: ${examState.studentName}`;
+            document.getElementById("tab-switch-count").textContent = examState.tabSwitches;
+
+            renderQuestionNav();
+            renderCurrentQuestion();
+            startCountdownTimer();
+        }
+
+        /**
+         * TIMER HITUNG MUNDUR 60 MENIT & AUTO-SUBMIT
+         */
+        function startCountdownTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                if (!examState.isStarted || examState.isFinished) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+
+                examState.remainingSeconds -= 1;
+                saveProgressToLocal();
+                updateTimerUI();
+
+                if (examState.remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam(true); // Kumpulkan otomatis saat waktu habis
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const sec = Math.max(0, examState.remainingSeconds);
+            const mins = Math.floor(sec / 60);
+            const remSecs = sec % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+
+            const display = document.getElementById("timer-display");
+            const box = document.getElementById("timer-box");
+            display.textContent = formatted;
+
+            // Peringatan visual jika sisa waktu di bawah 5 menit
+            if (sec <= 300) {
+                box.classList.remove("bg-slate-900");
+                box.classList.add("bg-rose-600", "animate-pulse");
+            } else {
+                box.classList.add("bg-slate-900");
+                box.classList.remove("bg-rose-600", "animate-pulse");
+            }
+        }
+
+        /**
+         * ANTI-CURANG: DETEKSI PINDAH TAB / KELUAR APLIKASI (VISIBILITYCHANGE)
+         */
+        function setupAntiCheatListener() {
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden && examState.isStarted && !examState.isFinished) {
+                    examState.tabSwitches += 1;
+                    document.getElementById("tab-switch-count").textContent = examState.tabSwitches;
+                    saveProgressToLocal();
+
+                    showModal({
+                        type: "warning",
+                        title: "Peringatan Aktivitas Layar",
+                        message: `Sistem mendeteksi Anda berpindah tab atau meninggalkan halaman ujian.<br><br>Aktivitas ini tercatat secara otomatis (<strong>Pelanggaran ke-${examState.tabSwitches}</strong>) dan akan dilaporkan ke server sekolah. Mohon tetap fokus pada halaman ujian.`,
+                        buttons: [{ label: "Saya Mengerti & Lanjutkan Ujian", primary: true }]
+                    });
+                }
+            });
+        }
+
+        /**
+         * RENDER BUTIR SOAL AKTIF SESUAI TIPE SOALNYA
+         */
+        function renderCurrentQuestion() {
+            const q = examState.shuffledQuestions[examState.currentIndex];
+            const total = examState.shuffledQuestions.length;
+
+            // Update Nomor & Badge Tipe Soal
+            document.getElementById("current-q-num").textContent = `${examState.currentIndex + 1} / ${total}`;
+            const typeBadge = document.getElementById("current-q-type-badge");
+
+            if (q.type === "pg") {
+                typeBadge.textContent = "Pilihan Ganda (1 Jawaban)";
+                typeBadge.className = "px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold";
+            } else if (q.type === "pgk") {
+                typeBadge.textContent = "Pilihan Ganda Kompleks (Multi-Jawaban)";
+                typeBadge.className = "px-3 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold";
+            } else if (q.type === "bs") {
+                typeBadge.textContent = "Benar / Salah (Majemuk)";
+                typeBadge.className = "px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold";
+            }
+
+            // Update Tombol Navigasi Bawah
+            document.getElementById("btn-prev").disabled = examState.currentIndex === 0;
+            const btnNext = document.getElementById("btn-next");
+            if (examState.currentIndex === total - 1) {
+                btnNext.innerHTML = `<span>Selesai & Kumpulkan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                btnNext.onclick = confirmSubmitExam;
+                btnNext.classList.remove("bg-emerald-700", "hover:bg-emerald-800");
+                btnNext.classList.add("bg-rose-600", "hover:bg-rose-700");
+            } else {
+                btnNext.innerHTML = `<span>Berikutnya</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>`;
+                btnNext.onclick = () => navigateQuestion(1);
+                btnNext.classList.add("bg-emerald-700", "hover:bg-emerald-800");
+                btnNext.classList.remove("bg-rose-600", "hover:bg-rose-700");
+            }
+
+            // Update Status Tombol Ragu-Ragu
+            updateDoubtButtonUI(q.id);
+
+            // Bangun Konten Stimulus + Pertanyaan + Input Jawaban
+            const container = document.getElementById("question-container");
+            let html = `
+                <div class="stimulus-text bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                    ${q.stimulus}
+                </div>
+                <div class="text-base sm:text-[17px] font-bold text-slate-900 leading-snug">
+                    ${q.question}
+                </div>
+            `;
+
+            // Render Input Berdasarkan Tipe Soal
+            if (q.type === "pg") {
+                const selectedVal = examState.answers[q.id] || "";
+                html += `<div class="space-y-3 pt-1">`;
+                q.options.forEach(opt => {
+                    const isChecked = selectedVal === opt.key;
+                    html += `
+                        <label onclick="selectSingleOption(${q.id}, '${opt.key}')" 
+                               class="flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 cursor-pointer transition select-none ${isChecked ? 'border-emerald-600 bg-emerald-50/60 shadow-xs' : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold uppercase shrink-0 mt-0.5 transition ${isChecked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                ${opt.key}
+                            </span>
+                            <span class="text-sm sm:text-[15px] text-slate-800 leading-relaxed flex-1">${opt.text}</span>
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+
+            } else if (q.type === "pgk") {
+                const selectedArr = Array.isArray(examState.answers[q.id]) ? examState.answers[q.id] : [];
+                html += `
+                    <div class="text-xs font-medium text-indigo-700 bg-indigo-50/70 border border-indigo-100 px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Petunjuk: Anda dapat memilih lebih dari satu jawaban yang benar.
+                    </div>
+                    <div class="space-y-3 pt-1">
+                `;
+                q.options.forEach(opt => {
+                    const isChecked = selectedArr.includes(opt.key);
+                    html += `
+                        <label onclick="toggleMultiOption(${q.id}, '${opt.key}')" 
+                               class="flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 cursor-pointer transition select-none ${isChecked ? 'border-indigo-600 bg-indigo-50/60 shadow-xs' : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50'}">
+                            <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 transition ${isChecked ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white'}">
+                                ${isChecked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                            </span>
+                            <span class="text-sm sm:text-[15px] text-slate-800 leading-relaxed flex-1">
+                                <strong class="uppercase mr-1 text-slate-500">${opt.key}.</strong> ${opt.text}
+                            </span>
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+
+            } else if (q.type === "bs") {
+                const currentMap = examState.answers[q.id] || {};
+                html += `
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 text-xs sm:text-sm">
+                                <tr>
+                                    <th class="p-3.5 border-b border-slate-200 w-10 text-center">No</th>
+                                    <th class="p-3.5 border-b border-slate-200">Pernyataan</th>
+                                    <th class="p-3.5 border-b border-slate-200 w-24 text-center">Benar</th>
+                                    <th class="p-3.5 border-b border-slate-200 w-24 text-center">Salah</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-sm">
+                `;
+                q.statements.forEach(st => {
+                    const val = currentMap[st.no] || "";
+                    html += `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="p-3.5 text-center font-semibold text-slate-500 align-top">${st.no}</td>
+                            <td class="p-3.5 text-slate-800 leading-relaxed">${st.text}</td>
+                            <td class="p-3 text-center align-middle">
+                                <button type="button" onclick="selectTrueFalse(${q.id}, ${st.no}, 'Benar')"
+                                        class="w-full py-2 px-3 rounded-xl text-xs font-bold border-2 transition ${val === 'Benar' ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-400'}">
+                                    Benar
+                                </button>
+                            </td>
+                            <td class="p-3 text-center align-middle">
+                                <button type="button" onclick="selectTrueFalse(${q.id}, ${st.no}, 'Salah')"
+                                        class="w-full py-2 px-3 rounded-xl text-xs font-bold border-2 transition ${val === 'Salah' ? 'border-rose-600 bg-rose-600 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-600 hover:border-rose-400'}">
+                                    Salah
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += `</tbody></table></div>`;
+            }
+
+            container.innerHTML = html;
+            renderQuestionNav();
+        }
+
+        /**
+         * HANDLER INTERAKSI JAWABAN SISWA
+         */
+        function selectSingleOption(questionId, optionKey) {
+            examState.answers[questionId] = optionKey;
+            saveProgressToLocal();
+            renderCurrentQuestion();
+        }
+
+        function toggleMultiOption(questionId, optionKey) {
+            let current = Array.isArray(examState.answers[questionId]) ? [...examState.answers[questionId]] : [];
+            if (current.includes(optionKey)) {
+                current = current.filter(k => k !== optionKey);
+            } else {
+                current.push(optionKey);
+                current.sort();
+            }
+
+            if (current.length === 0) {
+                delete examState.answers[questionId];
+            } else {
+                examState.answers[questionId] = current;
+            }
+
+            saveProgressToLocal();
+            renderCurrentQuestion();
+        }
+
+        function selectTrueFalse(questionId, statementNo, value) {
+            if (!examState.answers[questionId] || typeof examState.answers[questionId] !== "object") {
+                examState.answers[questionId] = {};
+            }
+            examState.answers[questionId][statementNo] = value;
+            saveProgressToLocal();
+            renderCurrentQuestion();
+        }
+
+        /**
+         * CEK APAKAH SEBUAH SOAL SUDAH TERJAWAB LENGKAP
+         */
+        function isQuestionAnswered(q) {
+            const ans = examState.answers[q.id];
+            if (!ans) return false;
+
+            if (q.type === "pg") {
+                return typeof ans === "string" && ans.length > 0;
+            }
+            if (q.type === "pgk") {
+                return Array.isArray(ans) && ans.length > 0;
+            }
+            if (q.type === "bs") {
+                return q.statements.every(st => ans[st.no] === "Benar" || ans[st.no] === "Salah");
+            }
+            return false;
+        }
+
+        /**
+         * NAVIGASI SOAL & RAGU-RAGU
+         */
+        function navigateQuestion(step) {
+            const newIdx = examState.currentIndex + step;
+            if (newIdx >= 0 && newIdx < examState.shuffledQuestions.length) {
+                examState.currentIndex = newIdx;
+                saveProgressToLocal();
+                renderCurrentQuestion();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        function jumpToQuestion(index) {
+            examState.currentIndex = index;
+            saveProgressToLocal();
+            renderCurrentQuestion();
+            // Tutup drawer mobile jika terbuka
+            const drawer = document.getElementById("nav-drawer");
+            if (!drawer.classList.contains("hidden") && window.innerWidth < 1024) {
+                toggleMobileNav();
+            }
+        }
+
+        function toggleDoubt() {
+            const q = examState.shuffledQuestions[examState.currentIndex];
+            examState.doubts[q.id] = !examState.doubts[q.id];
+            saveProgressToLocal();
+            updateDoubtButtonUI(q.id);
+            renderQuestionNav();
+        }
+
+        function updateDoubtButtonUI(questionId) {
+            const isDoubt = !!examState.doubts[questionId];
+            const box = document.getElementById("doubt-checkbox-icon");
+            if (isDoubt) {
+                box.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+                box.classList.add("bg-amber-200");
+            } else {
+                box.innerHTML = "";
+                box.classList.remove("bg-amber-200");
+            }
+        }
+
+        function toggleMobileNav() {
+            const drawer = document.getElementById("nav-drawer");
+            drawer.classList.toggle("hidden");
+        }
+
+        /**
+         * RENDER PANEL NAVIGASI NOMOR SOAL (HIJAU, KUNING, ABU-ABU)
+         */
+        function renderQuestionNav() {
+            const grid = document.getElementById("question-nav-grid");
+            grid.innerHTML = "";
+
+            let countAnswered = 0;
+            let countDoubt = 0;
+            let countUnanswered = 0;
+
+            examState.shuffledQuestions.forEach((q, idx) => {
+                const answered = isQuestionAnswered(q);
+                const doubt = !!examState.doubts[q.id];
+                const isActive = idx === examState.currentIndex;
+
+                if (doubt) {
+                    countDoubt++;
+                } else if (answered) {
+                    countAnswered++;
+                } else {
+                    countUnanswered++;
+                }
+
+                // Warna indikator status soal
+                let colorClass = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"; // Abu-abu = belum dijawab
+                if (doubt) {
+                    colorClass = "bg-amber-400 text-amber-950 border-amber-500 hover:bg-amber-500"; // Kuning = ragu-ragu
+                } else if (answered) {
+                    colorClass = "bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700"; // Hijau = terjawab
+                }
+
+                const activeRing = isActive ? "ring-2 ring-offset-2 ring-slate-900 scale-105" : "";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = idx + 1;
+                btn.className = `h-10 rounded-xl border font-bold text-xs sm:text-sm transition flex items-center justify-center ${colorClass} ${activeRing}`;
+                btn.onclick = () => jumpToQuestion(idx);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById("count-answered").textContent = countAnswered;
+            document.getElementById("count-doubt").textContent = countDoubt;
+            document.getElementById("count-unanswered").textContent = countUnanswered;
+        }
+
+        /**
+         * PERHITUNGAN SKOR OBJEKTIF OTOMATIS (SKALA 0 - 100)
+         * - Soal 1-15 (PG Tunggal): 1 poin jika benar
+         * - Soal 16-20 (PG Kompleks): proporsional atau 1 poin penuh jika tepat semua
+         * - Soal 21-25 (Benar/Salah Majemuk): 0.25 poin per pernyataan benar (maks 1 poin per nomor)
+         */
+        function calculateObjectiveScore() {
+            let earnedPoints = 0;
+            const maxPoints = QUESTION_BANK.length; // 25 soal = 25 poin maksimal
+            const detailList = [];
+
+            QUESTION_BANK.forEach(q => {
+                const userAns = examState.answers[q.id];
+                let itemScore = 0;
+                let isCorrect = false;
+
+                if (q.type === "pg") {
+                    if (userAns === q.answerKey) {
+                        itemScore = 1;
+                        isCorrect = true;
+                    }
+                } else if (q.type === "pgk") {
+                    const userArr = Array.isArray(userAns) ? [...userAns].sort() : [];
+                    const keyArr = [...q.answerKey].sort();
+                    if (userArr.length === keyArr.length && userArr.every((v, i) => v === keyArr[i])) {
+                        itemScore = 1;
+                        isCorrect = true;
+                    }
+                } else if (q.type === "bs") {
+                    const userObj = (userAns && typeof userAns === "object") ? userAns : {};
+                    let subCorrect = 0;
+                    q.statements.forEach(st => {
+                        if (userObj[st.no] === st.answer) subCorrect++;
+                    });
+                    itemScore = subCorrect / q.statements.length; // 0.25 per pernyataan benar
+                    isCorrect = subCorrect === q.statements.length;
+                }
+
+                earnedPoints += itemScore;
+                detailList.push({
+                    no: q.id,
+                    tipe: q.type.toUpperCase(),
+                    jawabanSiswa: userAns || null,
+                    kunci: q.type === "bs" ? q.statements.map(s => `${s.no}:${s.answer}`) : q.answerKey,
+                    poin: Number(itemScore.toFixed(2)),
+                    benarSemua: isCorrect
+                });
+            });
+
+            const finalScore = Number(((earnedPoints / maxPoints) * 100).toFixed(2));
+            return {
+                score: finalScore,
+                earnedPoints: Number(earnedPoints.toFixed(2)),
+                maxPoints: maxPoints,
+                details: detailList
+            };
+        }
+
+        /**
+         * KONFIRMASI SEBELUM MENGUMPULKAN UJIAN (CUSTOM MODAL)
+         */
+        function confirmSubmitExam() {
+            let unanswered = 0;
+            let doubtCount = 0;
+
+            examState.shuffledQuestions.forEach(q => {
+                if (!isQuestionAnswered(q)) unanswered++;
+                if (examState.doubts[q.id]) doubtCount++;
+            });
+
+            let warningNote = "";
+            if (unanswered > 0 || doubtCount > 0) {
+                warningNote = `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+                    <p class="font-bold">Catatan Status Pengerjaan:</p>
+                    ${unanswered > 0 ? `<p>• Masih ada <strong>${unanswered} soal</strong> yang belum dijawab lengkap.</p>` : ""}
+                    ${doubtCount > 0 ? `<p>• Masih ada <strong>${doubtCount} soal</strong> yang ditandai ragu-ragu.</p>` : ""}
+                </div>`;
+            }
+
+            showModal({
+                type: "confirm",
+                title: "Kumpulkan Ujian Sekarang?",
+                message: `Apakah Anda yakin ingin mengakhiri dan mengumpulkan ujian ini? Setelah dikumpulkan, jawaban tidak dapat diubah kembali.${warningNote}`,
+                buttons: [
+                    { label: "Periksa Kembali", primary: false },
+                    { label: "Ya, Kumpulkan Sekarang", danger: true, onClick: () => submitExam(false) }
+                ]
+            });
+        }
+
+        /**
+         * PROSES PENGIRIMAN DATA KE GOOGLE APPS SCRIPT (FETCH POST TEXT/PLAIN)
+         */
+        async function submitExam(isAutoSubmit = false) {
+            if (examState.isFinished) return;
+            examState.isFinished = true;
+            if (timerInterval) clearInterval(timerInterval);
+
+            setLoading(
+                true,
+                isAutoSubmit ? "Waktu Ujian Habis!" : "Mengumpulkan Jawaban...",
+                "Sedang mengirim jawaban Anda ke server sekolah. Jangan tutup halaman ini."
+            );
+
+            // Hitung durasi pengerjaan
+            const elapsedSeconds = Math.min(
+                EXAM_CONFIG.durationSeconds,
+                Math.max(1, EXAM_CONFIG.durationSeconds - examState.remainingSeconds)
+            );
+            const durasiMenit = Math.floor(elapsedSeconds / 60);
+            const durasiDetik = elapsedSeconds % 60;
+            const durationFormatted = `${durasiMenit} menit ${durasiDetik} detik`;
+
+            // Hitung skor objektif (disimpan untuk guru di Spreadsheet, TIDAK ditampilkan ke siswa)
+            const evaluation = calculateObjectiveScore();
+            const timestampISO = new Date().toLocaleString("id-ID", {
+                dateStyle: "medium",
+                timeStyle: "medium"
+            });
+
+            const payload = {
+                timestamp: timestampISO,
+                namaSiswa: examState.studentName,
+                mataPelajaran: examState.subject,
+                skorObjektif: evaluation.score,
+                detailJawaban: JSON.stringify(evaluation.details),
+                jumlahPindahTab: examState.tabSwitches,
+                durasiPengerjaan: durationFormatted
+            };
+
+            let serverSaved = false;
+
+            try {
+                if (GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI") {
+                    const response = await fetch(GAS_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain;charset=utf-8"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        serverSaved = true;
+                    }
+                } else {
+                    // Simulasi jeda pengiriman saat mode pratinjau
+                    await new Promise(resolve => setTimeout(resolve, 900));
+                    serverSaved = true;
+                }
+            } catch (error) {
+                console.error("Kesalahan saat mengirim ke GAS:", error);
+            }
+
+            // Tandai siswa sudah mengumpulkan ujian pada mapel ini agar tidak bisa mengulang
+            const submissionKey = `${examState.studentName}__${examState.subject}`;
+            if (!submittedRecords.includes(submissionKey)) {
+                submittedRecords.push(submissionKey);
+                try {
+                    localStorage.setItem(STORAGE_KEY_SUBMITTED, JSON.stringify(submittedRecords));
+                } catch (e) {}
+            }
+
+            // Hapus progres sementara karena ujian telah selesai
+            localStorage.removeItem(STORAGE_KEY_PROGRESS);
+
+            // Tampilkan Halaman Bukti Pengumpulan (Tanpa Skor)
+            document.getElementById("receipt-student").textContent = examState.studentName;
+            document.getElementById("receipt-subject").textContent = examState.subject;
+            document.getElementById("receipt-time").textContent = timestampISO;
+            document.getElementById("receipt-duration").textContent = durationFormatted;
+
+            const statusEl = document.getElementById("receipt-status");
+            if (serverSaved) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tersimpan di Server Sekolah`;
+                statusEl.className = "inline-flex items-center gap-1.5 font-bold text-emerald-700";
+            } else {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Tersimpan Lokal (Periksa Koneksi)`;
+                statusEl.className = "inline-flex items-center gap-1.5 font-bold text-amber-700";
+            }
+
+            setLoading(false);
+            document.getElementById("view-exam").classList.add("hidden");
+            document.getElementById("view-exam").classList.remove("flex");
+            document.getElementById("view-finish").classList.remove("hidden");
+            document.getElementById("view-finish").classList.add("flex");
+        }
+
+        /**
+         * HELPER SANITASI TEKS HTML
+         */
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
